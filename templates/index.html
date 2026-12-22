@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+  <div class="container grid grid-2" style="align-items:center;gap:28px;">
+    <div>
+      <span class="badge">● Anchorage, Alaska, USA • Toronto, Canada • 2026</span>
+      <h1 style="font-size:clamp(2rem,4.5vw,3.1rem);line-height:1.12;margin:14px 0;">Buy, Custody &amp; Grow Digital Assets With Confidence</h1>
+      <p class="muted" style="font-size:1rem;margin-bottom:20px;">Trusted by <strong>1,240,850+</strong> verified accounts across North America. Fund via 7 crypto custody rails, track daily growth, download verified invoices, and chat 24/7 with the Treasury Desk.</p>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;">
+        <a href="/auth?mode=register" class="btn btn-gold">Create Custody Account</a>
+        <a href="/strategies" class="btn">Explore Yield Strategies</a>
+      </div>
+    </div>
+    <div>
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.75rem;margin-bottom:12px;">
+          <strong style="color:var(--emerald);">● APEXVAULT</strong>
+          <span class="muted">LIVE</span>
+        </div>
+        <div class="card" style="padding:14px;margin-bottom:10px;">
+          <div class="kpi-label">Total Vault Balance</div>
+          <div class="kpi-val" style="color:var(--emerald);">$12,500.00</div>
+          <div style="font-size:0.75rem;color:var(--gold);margin-top:4px;">+6.8% Est. Monthly Yield</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px;">
+          <a href="/dashboard" class="btn btn-gold btn-sm">Deposit</a>
+          <a href="/dashboard" class="btn btn-sm">Withdraw</a>
+        </div>
+        <div style="font-size:0.75rem;" class="muted">
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);"><span>BTC</span><span class="up">+2.4%</span></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border);"><span>ETH</span><span class="up">+3.1%</span></div>
+          <div style="display:flex;justify-content:space-between;padding:5px 0;"><span>USDT-TRC20</span><span class="up">Active</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 style="margin-bottom:14px;">Verified Client Testimonials &amp; Withdrawal Proof</h2>
+    <div class="grid grid-2">
+      {% for t in testimonials %}
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong>{{ t.author }}</strong>
+          <span class="badge badge-gold">Withdrew {{ t.amount_withdrawn }}</span>
+        </div>
+        <p class="muted" style="font-size:0.9rem;margin-bottom:8px;">“{{ t.quote }}”</p>
+        <div style="font-size:0.78rem;color:var(--emerald);">★★★★★ Verified • {{ t.location }}</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <h2 style="margin-bottom:14px;">Public Settlement Ledger</h2>
+    <div class="table-wrap panel">
+      <table>
+        <thead><tr><th>Asset</th><th>Amount (USD)</th><th>Masked TXID</th><th>Settled At</th></tr></thead>
+        <tbody>
+          {% for row in ledger %}
+          <tr>
+            <td><span class="badge">{{ row.asset }}</span></td>
+            <td>${{ "{:,.2f}".format(row.amount_usd) }}</td>
+            <td class="mono">{{ row.masked_txid }}</td>
+            <td class="muted">{{ row.settled_at }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+{% endblock %}

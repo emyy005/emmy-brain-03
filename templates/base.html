@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}ApexVault Capital — Anchorage & Toronto • 2026{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="ticker-strip">
+    <div class="container">
+      <span class="ticker-item"><strong>BTC/USDT</strong> $96,420 <span class="up">+2.4%</span></span>
+      <span class="ticker-item"><strong>ETH/USDT</strong> $3,480 <span class="up">+3.1%</span></span>
+      <span class="ticker-item"><strong>BNB/USDT</strong> $712 <span class="up">+1.8%</span></span>
+      <span class="ticker-item"><strong>SOL/USDT</strong> $218 <span class="down">-0.6%</span></span>
+      <span class="ticker-item"><strong>USDC/USD</strong> $1.00 <span class="up">+0.01%</span></span>
+      <span class="ticker-item muted">Anchorage, AK (USA) • Toronto, ON (Canada) • 2026</span>
+    </div>
+  </div>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand" href="/">
+        <span class="brand-mark">A</span>
+        <span class="brand-text">APEXVAULT<small>CAPITAL • 2026</small></span>
+      </a>
+      <nav class="nav-desktop">
+        <a href="/" class="{{ 'active' if active == 'home' else '' }}">Home</a>
+        <a href="/strategies" class="{{ 'active' if active == 'strategies' else '' }}">Strategies</a>
+        <a href="/tracker" class="{{ 'active' if active == 'tracker' else '' }}">Portfolio</a>
+        <a href="/security" class="{{ 'active' if active == 'security' else '' }}">Security</a>
+        {% if user %}
+          <a href="/dashboard" class="{{ 'active' if active == 'dashboard' else '' }}">Dashboard</a>
+          {% if user.role == 'admin' %}
+          <a href="/admin" class="{{ 'active' if active == 'admin' else '' }}" style="color:var(--gold);font-weight:700;">Admin Desk</a>
+          {% endif %}
+        {% endif %}
+      </nav>
+      <div class="topbar-actions">
+        {% if user %}
+          <a href="/dashboard" class="btn btn-primary btn-sm">Vault</a>
+          <a href="/auth/logout" class="btn btn-sm">Sign Out</a>
+        {% else %}
+          <a href="/auth?mode=signin" class="btn btn-sm">Log In</a>
+          <a href="/auth?mode=register" class="btn btn-gold btn-sm">Sign Up</a>
+        {% endif %}
+        <button id="menu-btn" class="icon-btn" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  {% if announcement %}
+  <div style="background:rgba(16,185,129,0.12);border-bottom:1px solid var(--border);padding:8px 0;font-size:0.84rem;text-align:center;">
+    <div class="container">📢 {{ announcement }}</div>
+  </div>
+  {% endif %}
+
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
+  <aside id="apex-drawer" class="drawer">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <strong>APEXVAULT MENU</strong>
+      <button id="drawer-close" class="icon-btn">✕</button>
+    </div>
+    <a class="drawer-item" href="/">🏠 Home</a>
+    <a class="drawer-item" href="/strategies">📈 Yield &amp; Strategies</a>
+    <a class="drawer-item" href="/tracker">🛰️ Portfolio Tracker</a>
+    <a class="drawer-item" href="/security">🛡️ Security &amp; Firewall</a>
+    {% if user %}
+      <a class="drawer-item" href="/dashboard">💼 Client Dashboard</a>
+      <a class="drawer-item" href="/settings">⚙️ Settings</a>
+      {% if user.role == 'admin' %}
+      <a class="drawer-item" href="/admin" style="color:var(--gold);font-weight:700;">👑 Admin Desk</a>
+      {% endif %}
+      <a class="drawer-item" href="/auth/logout">Sign Out</a>
+    {% else %}
+      <div class="drawer-auth" style="margin-top:14px;">
+        <a href="/auth?mode=signin" class="btn btn-sm">Log In</a>
+        <a href="/auth?mode=register" class="btn btn-gold btn-sm">Sign Up</a>
+      </div>
+    {% endif %}
+  </aside>
+
+  <main>{% block content %}{% endblock %}</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand"><span class="brand-mark">A</span><span class="brand-text">APEXVAULT<small>CAPITAL • 2026</small></span></div>
+          <p class="muted" style="margin-top:10px;">Headquartered in Anchorage, Alaska, USA &amp; Toronto, Ontario, Canada. Institutional crypto custody, payments &amp; yield.</p>
+        </div>
+        <div><h4>Platform</h4><a href="/strategies">Strategies</a><a href="/tracker">Portfolio Tracker</a><a href="/dashboard">Client Vault</a></div>
+        <div><h4>Security</h4><a href="/security">AI Firewall</a><a href="/bot-summary">Bot Summary</a></div>
+        <div><h4>Account</h4><a href="/auth?mode=signin">Log In</a><a href="/auth?mode=register">Create Account</a><a href="/settings">Settings</a></div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 ApexVault Capital • Anchorage, Alaska, USA • Toronto, Canada</span>
+        <span>All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
+
+  <button id="support-fab" class="support-fab" aria-label="Support">🎧</button>
+  <div id="support-modal" class="support-modal">
+    <h4 style="margin-bottom:4px;">24/7 Treasury Concierge</h4>
+    <p class="muted" style="font-size:0.82rem;margin-bottom:10px;">Need help with deposits, wallets, or withdrawals?</p>
+    <a class="btn btn-gold btn-sm btn-block" href="/dashboard#chat">Open Live Support Chat</a>
+  </div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

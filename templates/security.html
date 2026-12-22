@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Security — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+  <h1 style="margin-bottom:16px;">Security Architecture &amp; AI Firewall</h1>
+  <div class="grid grid-3">
+    <div class="card"><h3>🔐 PBKDF2-SHA256</h3><p class="muted">120,000-iteration salted password hashing with constant-time verification.</p></div>
+    <div class="card"><h3>🍪 HttpOnly Sessions</h3><p class="muted">Server-side SQLite session tokens with zero exposed client API keys.</p></div>
+    <div class="card"><h3>🤖 AI Bot Firewall</h3><p class="muted">Live detection at <code>/api/firewall/status</code> and sanitized <code>/bot-summary</code>.</p></div>
+  </div>
+</div></section>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Portfolio Tracker — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section"><div class="container">
+  <h1 style="margin-bottom:16px;">Portfolio &amp; Watch-Only Wallet Tracker</h1>
+  <div class="grid grid-2">
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">Saved Wallets</h3>
+      {% for w in wallets %}
+      <div class="card" style="padding:10px;margin-bottom:8px;">
+        <strong>{{ w.label }}</strong> <span class="badge">{{ w.network }}</span>
+        <div class="mono muted" style="font-size:0.78rem;margin-top:4px;word-break:break-all;">{{ w.address }}</div>
+      </div>
+      {% else %}<p class="muted">Sign in to save watch-only wallets.</p>{% endfor %}
+    </div>
+    <div class="panel">
+      <h3 style="margin-bottom:10px;">Add Wallet</h3>
+      {% if user %}
+      <form method="post" action="/tracker/add">
+        <div class="form-group"><label class="label">Label</label><input class="input" type="text" name="label" required /></div>
+        <div class="form-group"><label class="label">Network</label><select name="network"><option>ETHEREUM</option><option>BITCOIN</option><option>TRON</option><option>SOLANA</option><option>BASE</option></select></div>
+        <div class="form-group"><label class="label">Address</label><input class="input" type="text" name="address" required /></div>
+        <button class="btn btn-gold btn-block" type="submit">Add Wallet</button>
+      </form>
+      {% else %}<a href="/auth?mode=signin" class="btn btn-primary">Log In</a>{% endif %}
+    </div>
+  </div>
+</div></section>
+{% endblock %}

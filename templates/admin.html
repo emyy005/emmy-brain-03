@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Admin Desk — ApexVault Capital{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="container">
+    <h1 style="margin-bottom:6px;">👑 Hidden Admin Control Plane</h1>
+    <p class="muted" style="margin-bottom:18px;">Complete management: live ZIP auto-updater, per-crypto wallets, deposits, withdrawals, user balances, KYC, strategies, testimonials, announcements &amp; live chat.</p>
+    {% if msg %}<div class="alert alert-ok">{{ msg }}</div>{% endif %}
+
+    <!-- One-Click ZIP Auto-Updater -->
+    <div class="panel" style="margin-bottom:20px;border-color:var(--gold);">
+      <h3 style="margin-bottom:8px;color:var(--gold);">🚀 One-Click Live Site Auto-Updater (Push ZIP)</h3>
+      <p class="muted" style="font-size:0.86rem;margin-bottom:12px;">Upload a new site <code>.zip</code> file here to automatically update all templates, CSS, JS, and backend files while <strong>preserving your live SQLite database</strong>.</p>
+      <form method="post" action="/admin/update-site-zip" enctype="multipart/form-data" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+        <input class="input" type="file" name="site_zip" accept=".zip" required style="flex:1;min-width:220px;" />
+        <button type="submit" class="btn btn-gold">Upload &amp; Auto-Update Site</button>
+      </form>
+    </div>
+
+    <!-- Per-Crypto Wallet Manager (7 individual cards) -->
+    <div class="panel" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:12px;">🏦 All Crypto Custody Wallets (Individual Editor)</h3>
+      <div class="grid grid-2">
+        {% for w in wallets %}
+        <form method="post" action="/admin/wallet/update" class="card" style="padding:14px;">
+          <input type="hidden" name="asset" value="{{ w.asset }}" />
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px;">
+            <strong style="color:var(--gold);">{{ w.asset }}</strong>
+            <span class="muted" style="font-size:0.72rem;">Updated: {{ w.updated_at }}</span>
+          </div>
+          <div class="form-group"><label class="label">Network</label><input class="input" type="text" name="network" value="{{ w.network }}" required /></div>
+          <div class="form-group"><label class="label">Receiving Address</label><input class="input mono" type="text" name="address" value="{{ w.address }}" required /></div>
+          <div class="form-group"><label class="label">Memo / Tag (optional)</label><input class="input mono" type="text" name="memo" value="{{ w.memo }}" /></div>
+          <button type="submit" class="btn btn-gold btn-sm btn-block">Save {{ w.asset }} Wallet</button>
+        </form>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Deposits & Withdrawals -->
+    <div class="panel" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:10px;">💳 Pending &amp; Recent Deposits</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Asset</th><th>Amount</th><th>TXID</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for d in deposits %}
+            <tr>
+              <td class="mono">#{{ d.id }}</td><td>{{ d.email }}</td><td>{{ d.asset }}</td><td>${{ "{:,.2f}".format(d.amount_usd) }}</td>
+              <td class="mono">{{ d.txid[:12] }}...</td><td><span class="badge">{{ d.status }}</span></td>
+              <td>{% if d.status == 'pending' %}<form method="post" action="/admin/deposit/{{ d.id }}/approve"><button class="btn btn-gold btn-sm" type="submit">Approve &amp; Invoice</button></form>{% else %}Done{% endif %}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:10px;">💸 Withdrawals</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>ID</th><th>User</th><th>Asset</th><th>Amount</th><th>Destination</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody>
+            {% for w in withdrawals %}
+            <tr>
+              <td class="mono">#{{ w.id }}</td><td>{{ w.email }}</td><td>{{ w.asset }}</td><td>${{ "{:,.2f}".format(w.amount_usd) }}</td>
+              <td class="mono">{{ w.destination_address[:14] }}...</td><td><span class="badge">{{ w.status }}</span></td>
+              <td>{% if w.status == 'pending' %}<form method="post" action="/admin/withdrawal/{{ w.id }}/approve" style="display:flex;gap:6px;"><input class="input" type="text" name="outbound_txid" placeholder="TXID" required style="width:110px;padding:4px 8px;" /><button class="btn btn-primary btn-sm" type="submit">Settle</button></form>{% else %}Settled{% endif %}</td>
+            </tr>
+            {% else %}<tr><td colspan="7" class="muted">No withdrawals yet.</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Users, Balance Adjust, KYC -->
+    <div class="panel" style="margin-bottom:20px;">
+      <h3 style="margin-bottom:10px;">👥 Users, Balance &amp; KYC Manager</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Email</th><th>Balance</th><th>KYC</th><th>Status</th><th>Adjust Balance</th></tr></thead>
+          <tbody>
+            {% for u in users %}
+            <tr>
+              <td>{{ u.email }} <span class="badge">{{ u.role }}</span></td>
+              <td class="mono">${{ "{:,.2f}".format(u.balance_usd) }}</td>
+              <td>
+                <form method="post" action="/admin/user/{{ u.id }}/kyc" style="display:flex;gap:4px;">
+                  <select name="status" style="padding:4px;font-size:0.78rem;width:auto;">
+                    <option value="pending" {{ 'selected' if u.kyc_status=='pending' else '' }}>pending</option>
+                    <option value="verified" {{ 'selected' if u.kyc_status=='verified' else '' }}>verified</option>
+                    <option value="rejected" {{ 'selected' if u.kyc_status=='rejected' else '' }}>rejected</option>
+                  </select>
+                  <button class="btn btn-sm" type="submit">Set</button>
+                </form>
+              </td>
+              <td>
+                {% if u.id != user.id %}
+                <form method="post" action="/admin/user/{{ u.id }}/toggle"><button class="btn btn-sm" type="submit">{{ 'Suspend' if u.is_active else 'Activate' }}</button></form>
+                {% else %}Active{% endif %}
+              </td>
+              <td>
+                <form method="post" action="/admin/user/{{ u.id }}/balance" style="display:flex;gap:4px;">
+                  <input class="input" type="number" step="0.01" name="new_balance" value="{{ u.balance_usd }}" style="width:110px;padding:4px 8px;" />
+                  <button class="btn btn-gold btn-sm" type="submit">Save</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Live Chat Inbox & Announcement -->
+    <div class="grid grid-2" style="margin-bottom:20px;">
+      <div class="panel">
+        <h3 style="margin-bottom:10px;">💬 Client Support Chat Inbox</h3>
+        <div class="chat-box">
+          {% for c in chats %}
+          <div class="chat-msg {{ 'chat-admin' if c.sender_role=='admin' else 'chat-user' }}">
+            <strong>{{ c.email }} ({{ c.sender_role }}):</strong> {{ c.message }}
+          </div>
+          {% endfor %}
+        </div>
+        <form method="post" action="/admin/chat/reply" style="display:flex;flex-direction:column;gap:8px;">
+          <select name="target_user_id">{% for u in users %}{% if u.role != 'admin' %}<option value="{{ u.id }}">Reply to {{ u.email }}</option>{% endif %}{% endfor %}</select>
+          <input class="input" type="text" name="message" placeholder="Write reply..." required />
+          <button class="btn btn-primary btn-sm" type="submit">Send Reply</button>
+        </form>
+      </div>
+      <div class="panel">
+        <h3 style="margin-bottom:10px;">📢 Publish Announcement</h3>
+        <form method="post" action="/admin/announcement" style="margin-bottom:18px;">
+          <div class="form-group"><input class="input" type="text" name="message" placeholder="Broadcast banner message..." required /></div>
+          <button class="btn btn-gold btn-sm" type="submit">Publish Banner</button>
+        </form>
+        <h3 style="margin-bottom:10px;">⭐ Add Verified Testimonial</h3>
+        <form method="post" action="/admin/testimonial/add">
+          <div class="form-group"><input class="input" type="text" name="author" placeholder="Name (e.g. Mark T.)" required /></div>
+          <div class="form-group"><input class="input" type="text" name="location" placeholder="Location (e.g. Anchorage, Alaska, USA)" required /></div>
+          <div class="form-group"><input class="input" type="text" name="amount_withdrawn" placeholder="Amount (e.g. $22,400)" required /></div>
+          <div class="form-group"><input class="input" type="text" name="quote" placeholder="Testimonial quote..." required /></div>
+          <button class="btn btn-primary btn-sm" type="submit">Add Proof</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
